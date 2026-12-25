@@ -1,7 +1,7 @@
 "use strict";
 var initComplete = false
 const version = {
-	current:"𝕍1ω.19.2",
+	current:"𝕍1ω.20",
 	nextPercentage:function(x=version.nextProgress){return (typeof x === "number")?x:(x.map(i=>version.nextPercentage(i)).sum()/x.length)},
 	percentage:function(){return "["+(this.nextPercentage()*100).toFixed(0)+"%]"},
 	nextProgress:[
@@ -91,7 +91,7 @@ function popupInput() {return d.element("span_fancyPopupInput").value}
 function functionError(functionName,argumentList) {error("Cannot access <code>"+functionName+"("+Object.values(argumentList).map(x=>JSON.stringify(x)).join(",")+")</code>")}
 function textFormat(text,className){return "<span class=\"big "+className+"\">"+text+"</span>"}
 function BEformat(value,precision=0,highPrecision=0) {return gformat(value,precision,g.notation,g.notation,highPrecision).replaceAll(" ","&nbsp;");}
-function timeFormat(x) {
+function timeFormat(x, absolute = g.absoluteTimeUnits) {
 	x = N(x);
 	if (x.eq(constant.d0)) return "0 seconds";
 	if (x.eq(Infinity)) return "Infinite time";
@@ -104,9 +104,15 @@ function timeFormat(x) {
 		return num+" "+unit;
 	}
 	if (x.lt(constant.d60)) return x.noLeadFormat(2)+" second"+(x.eq(c.d1)?"":"s");
-	if (x.lt(constant.d3600)) return x.div(constant.d60).digits(2)+":"+x.mod(constant.d60).digits(2);
-	if (x.lt(constant.d86400)) return x.div(constant.d3600).digits(2)+":"+x.div(constant.d60).mod(constant.d60).digits(2)+":"+x.mod(constant.d60).digits(2);
-	if (x.lt(constant.e9)) return x.div(constant.d86400).floor()+" day"+(x.gte(constant.d172800)?"s":"")+" "+x.div(constant.d3600).mod(constant.d24).digits(2)+":"+x.div(constant.d60).mod(constant.d60).digits(2)+":"+x.mod(constant.d60).digits(2);
+	if (absolute) {
+		if (x.lt(constant.d3600)) return x.div(constant.d60).toFixed(2) + " minutes";
+		if (x.lt(constant.d86400)) return x.div(constant.d3600).toFixed(3) + " hours";
+		if (x.lt(constant.e9)) return x.div(constant.d86400).noLeadFormat(3) + " days";
+	} else {
+		if (x.lt(constant.d3600)) return x.div(constant.d60).digits(2)+":"+x.mod(constant.d60).digits(2);
+		if (x.lt(constant.d86400)) return x.div(constant.d3600).digits(2)+":"+x.div(constant.d60).mod(constant.d60).digits(2)+":"+x.mod(constant.d60).digits(2);
+		if (x.lt(constant.e9)) return x.div(constant.d86400).floor()+" day"+(x.gte(constant.d172800)?"s":"")+" "+x.div(constant.d3600).mod(constant.d24).digits(2)+":"+x.div(constant.d60).mod(constant.d60).digits(2)+":"+x.mod(constant.d60).digits(2);
+	}
 	return BEformat(x.div(constant.d31556926),0)+" years";
 }
 function rateFormat(x) {

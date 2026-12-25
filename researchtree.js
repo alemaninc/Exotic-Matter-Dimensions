@@ -66,7 +66,13 @@ const research = (function(){
 		return {
 			description:function(){return "All research is "+percentOrDiv(researchEffect(researchRow(pos),researchCol(pos)))+" cheaper"},
 			adjacent_req:[],
-			condition:[studyReq(5,comp),{text:function(){return g[resInt].format()+" / "+amount.format()+" "+resOut},check:function(){return g[resInt].gte(amount)}}],
+			get condition() {
+				if (g.achievement[820 + comp]) {
+					return [studyReq(5,comp)]
+				} else {
+					return [studyReq(5,comp),{text:function(){return g[resInt].format()+" / "+amount.format()+" "+resOut},check:function(){return g[resInt].gte(amount)}}]
+				}
+			},
 			visibility:function(){return g.studyCompletions[5]>=comp},
 			type:"normal",
 			basecost:c.d0,
@@ -908,7 +914,7 @@ const research = (function(){
 		r9_13:{
 			numDesc:function(){return researchEffect(9,13).noLeadFormat(2)},
 			formulaDesc:function(){return "10<sup>(log(S + 10)<sup>0.2</sup> - 1) × "+researchPower(9,13).mul(c.d0_08).noLeadFormat(3)+"</sup>"},
-			description:function(){return "Stardust boosts energy gain (currently: "+numOrFormula("r9_13")+"×)"},
+			description:function(){return "Stardust boosts energy gain (currently: ^"+numOrFormula("r9_13")+")"},
 			adjacent_req:["r9_14"],
 			condition:[studyReq(4,1)],
 			visibility:function(){return g.studyCompletions[4]>0},
@@ -1212,7 +1218,7 @@ const research = (function(){
 		r15_7:{
 			numDesc:function(){return researchEffect(15,7).noLeadFormat(2)},
 			formulaDesc:function(){return "10<sup>log(L + 1)<sup>0.5</sup> × "+researchPower(15,7).mul(c.d2div3).noLeadFormat(3)+"</sup>"},
-			description:function(){return "Cyan lumens boost energy gain (currently: "+numOrFormula("r15_7")+"×)"},
+			description:function(){return "Cyan lumens boost energy gain (currently: ^"+numOrFormula("r15_7")+")"},
 			adjacent_req:["r13_7"],
 			condition:[lightAugmentReq(3)],
 			visibility:function(){return true},
@@ -2081,7 +2087,16 @@ for (let i of Object.keys(researchGroupList)) {
 	researchGroupList[i].contents=Object.entries(research).filter(x=>x[1].group===i).map(x=>x[0])
 	researchGroupList[i].mostExpensive=Object.entries(research).filter(x=>x[1].group===i).sort((a,b)=>Decimal.lt(a[1].basecost,b[1].basecost))[0][0]
 }
-researchList.all = Object.keys(research).filter(x=>x!=="r6_9")
+researchList.all = (function() {
+  let out = [];
+  let toAdd = Object.keys(research).filter(x => x !== "r6_9");
+  while (toAdd.length !== 0) {
+    let roots = toAdd.filter(x => research[x].adjacent_req.every(x => !toAdd.includes(x)));
+    out.push(...roots);
+    toAdd = toAdd.filter(x => !roots.includes(x));
+  }
+  return out;
+})();
 researchList.nonPermanent = researchList.all.filter(x=>research[x].type!=="permanent")
 researchList.permanent = researchList.all.filter(x=>research[x].type==="permanent")
 researchList.study = researchList.all.filter(x=>research[x].type==="study")
@@ -2272,7 +2287,7 @@ const researchRows = Object.keys(research).map(x => researchRow(x)).reduce((x,y)
 function projectedResearchCost() { // calculate cost of research on respec due to things like Tier 6 reward or V's Achievements
 	// study V research always included, and always at the start
 	let owned = [researchGroupList.study5a.contents.filter(x=>research[x].visibility()),researchList.nonPermanent.filter(x=>g.research[x]&&(research[x].group!=="study5a"))].flat()
-  let acc = c.d0
+	let acc = c.d0
 	let accOwned = {}
 	for (let i of owned) {
 		acc = acc.add(researchCost(i,accOwned))
@@ -2422,7 +2437,7 @@ function showResearchInfo(row,col) {
 	out += "<hr>"
 	out += ((res.type==="study")&&(res.description===undefined))?fullStudyNames[studies.map(x=>x.research).indexOf(id)]:res.description();
 	if (res.type === "permanent") {out += "<hr>Need "+researchCost(id).format()+" total Discover"+(researchCost(id).eq(c.d1)?"y":"ies")}
-	else {out += "<hr>Cost: "+researchCost(id).format()+" Discover"+(researchCost(id).eq(c.d1)?"y":"ies")+((study13.bindings[225]&&Decimal.lte(g.spentDiscoveries,study13.bindings[225].spendableDiscoveries())&&Decimal.gt(g.spentDiscoveries.add(researchCost(id)),study13.bindings[225].spendableDiscoveries()))?"<span style=\"color:var(--binding);\"> (will exceed Binding 225 limit)</span>":"")}
+	else {out += "<hr>Cost: "+researchCost(id).format()+" Discover"+(researchCost(id).eq(c.d1)?"y":"ies")+((g.study13Bindings[225]&&Decimal.lte(g.spentDiscoveries,study13.bindings[225].spendableDiscoveries())&&Decimal.gt(g.spentDiscoveries.add(researchCost(id)),study13.bindings[225].spendableDiscoveries()))?"<span style=\"color:var(--binding);\"> (will exceed Binding 225 limit)</span>":"")}
 	if (res.condition.length>0) {
 		out += "<br><span style=\"font-size:12px\"><span style=\"color:"+(researchConditionsMet(id)?"#00cc00":"#cc0000")+"\">Need</span> "
 		for (let i=0;i<res.condition.length;i++) {
@@ -2497,7 +2512,7 @@ function availableResearch(row,col) {
 	let adjacents = researchActualAdjacentReq("r"+row+"_"+col);
 	if (adjacents.length===0) return true;
 	for (let i of adjacents) if (g.research[i]) return true;
-	return false																											// check if adjacent purchase requirement is met
+	return false // check if adjacent purchase requirement is met
 }
 function allParentResearch(row,col) {		// This returns all "parent" research; i.e. the "adjacent requirements" of the research, the adjacent requirements of the adjacent requirements and so on.
 	let out = ["r"+row+"_"+col];
@@ -2530,6 +2545,9 @@ function buySingleResearch(row,col,force=false,manual=false) {
 		if (data.type==="study") {g.ach907Progress++}
 	}
 	g.research[id] = true
+	if (data.type === "permanent") {
+		updateInverseAdjacentReq();
+	}
 	if (g.research.r8_8) {unlockFeature("Light")}
 	if (g.research.r12_8) {unlockFeature("Galaxies")}
 	if (g.research.r20_8) {unlockFeature("Prismatic")}
@@ -2548,20 +2566,69 @@ function buySingleResearch(row,col,force=false,manual=false) {
 }
 function asceticMaxBuyResearch(id,updateTree=true,manual=false) { // buys only 1 adjacent research and only if one is not already owned
 	if (g.research[id]) return
-	let list = [id]
-	let visible = visibleResearch()
-	while (!availableResearch(researchRow(id),researchCol(id))) {
-		id = researchActualAdjacentReq(id).filter(x=>researchConditionsMet(x)&&visible.includes(x)).sort((a,b)=>Decimal.gt(researchCost(a),researchCost(b)))[0] // cheapest
-		if (id===undefined) {return} // r2_6 or r2_10 where all adjacents are locked (possibly more after matrix)
-		list.push(id)
+	/*
+	Use a modified implementation of Dijkstra's algorithm to find the cheapest path to some owned research:
+	1. Define `costs` to be {<id>: 0}, `toConsider` to be `new Set([id])` and `checked` to be `new Set()`.
+	   Here `costs` is the map of nodes to working values (of Discovery cost),
+	   `toConsider` is nodes that need to be checked (or re-checked),
+	   `checked` is a set of nodes that are known to be minimised.
+	2. Take the node in `toConsider` that has the smallest working value. Call this `next`.
+	   If there is nothing left to consider, goto 6.
+	3. Set the working value of all adjacent nodes to this to be the working value
+	   at this node, plus the Discovery cost of the adjacent node.
+	4. Push all adjacent nodes to `toConsider`, and push `next` to `checked`.
+	5. Goto 2.
+	6. Out of all researches that are available to buy, select the research with the smallest
+	   working value.
+	7. Backtrack through the list to find a path from the chosen research to the research
+	   that actually needs to be bought.
+	*/
+	// Step 1.
+	let costs = Object.fromEntries([[id, c.d0]]);
+	let toConsider = new Set([id]);
+	let checked = new Set();
+	const visible = new Set(visibleResearch());
+	while (toConsider.size !== 0) { // Step 5.
+		console.log(JSON.stringify([costs, Array.from(toConsider), Array.from(checked)]));
+		// Step 2.
+		let leastWorkingValue = Array.from(toConsider).map(id => costs[id]).reduce((a, b) => a.min(b), c.maxvalue);
+		let next = Array.from(toConsider).filter(id => costs[id].eq(leastWorkingValue))[0];
+		// Step 3 and 4.
+		for (let adj of researchActualAdjacentReq(next).filter(id => visible.has(id) && researchConditionsMet(id))) {
+			costs[adj] = (costs[adj] ?? c.maxvalue).min(costs[next].add(researchCost(adj)));
+			checked.add(next);
+			if (!checked.has(adj)) {
+				toConsider.add(adj);
+			}
+		}
+		toConsider.delete(next);
 	}
-	list.reverse()
-	list = list.filter((x,i)=>(x.type!=="study")||(i===(list.length-1)))
-	let regen = false
-	for (let i of list) regen ||= buySingleResearch(researchRow(i),researchCol(i),undefined,manual)
+	// Step 6.
+	const options = researchList.all.filter(id => costs[id] !== undefined && availableResearch(researchRow(id), researchCol(id))).map(id => [id, costs[id]]);
+	if (options.length === 0) { // Impossible to buy
+		return;
+	}
+	const minCost = options.map(x => x[1]).reduce((a, b) => a.min(b));
+	let list = [options.filter(id => id[1].eq(minCost))[0][0]];
+	pathLoop: while (list[list.length - 1] !== id) {
+		console.log(list);
+		let next = list[list.length - 1];
+		for (let child of research[next].inverse_adjacent_req) {
+			if (costs[child] !== undefined && costs[child].add(researchCost(next)).eq(costs[next])) {
+				list.push(child);
+				continue pathLoop;
+			}
+		}
+	}
+	let regen = false;
+	for (let id of list) {
+		regen |= buySingleResearch(researchRow(id), researchCol(id), false, manual);
+	}
 	if (updateTree) {
-		updateResearchTree()
-		if (regen) generateResearchCanvas()
+		updateResearchTree();
+		if (regen) {
+			generateResearchCanvas();
+		}
 	}
 }
 function buyResearchList(res) {
@@ -2627,6 +2694,15 @@ function researchActualAdjacentReq(id) {
 	}
 	if (out.length===0) {return [id]} // if the output length is 0, all prerequisites are unowned permanent research, so the research cannot be purchased. We cannot return an empty research so we just pass an impossible requirement through instead
 	return out
+}
+// Find the inverse of `adjacent_req` for each research: i.e. every research that has this as an `adjacent_req`.
+function updateInverseAdjacentReq() {
+	for (let id in research) {
+		for (let id2 of (new Set([...research[id].adjacent_req, ...researchActualAdjacentReq(id)]))) {
+			research[id2].inverse_adjacent_req = research[id2].inverse_adjacent_req ?? [];
+			research[id2].inverse_adjacent_req.push(id);
+		}
+	}
 }
 var showingResearchLoadouts = false
 var researchLoadoutSelected = 1

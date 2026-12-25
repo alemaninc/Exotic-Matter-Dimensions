@@ -8,7 +8,7 @@ achievement.tierColors = {
 	2:{dark:"#804c00",light:"#ff9900"},
 	3:{dark:"#330033",light:"#990099"},
 	4:{dark:"#009999",light:"#00ffff"},
-	5:{dark:"#000033",light:"#0000ff"},
+	5:{dark:"#000033",light:"#3333ff"},
 	6:{dark:"#000000",light:"#ffffff"},
 	7:{dark:"#666600",light:"#bbbb00"},
 	8:{dark:"#008855",light:"#00ff99"},
@@ -58,6 +58,9 @@ achievement.nextTier = function(){
 achievement.selectForProgressBar = function(){
 	if (g.achOnProgressBar==="N") {
 		let available = achievement.all.filter(x=>achievement.visible(x)&&((!g.achievement[x])||((achievement(x).maxMilestones===undefined)?false:(achievement(x).milestones()<achievement(x).maxMilestones))))
+		if (g.achievementTiersReversed) {
+			available.sort((a, b) => Number(achievement.tierOf(b)) - Number(achievement.tierOf(a)));
+		}
 		let showDisclaimer = available.map(x=>achievement(x).failed===undefined).includes(false)
 		if (available.length>0) {popup({
 			text:"Which achievement to show?"+(showDisclaimer?"<br><i>(achievements with ID's marked with a * asterisk become impossible to fail when shown on the progress bar.)</i>":""),
@@ -663,7 +666,7 @@ const achievementList = {
 				check:function(){return energyTypesUnlocked()>i},
 				event:"stardustUpgrade",
 				progress:function(){return "Not Completed!";},
-				reward:"+"+(i+3)+"% all energy gain",
+				reward:"All energy is produced "+(i+3)+"% faster.",
 				flavor:["We're all going to be tested. The dark energy is going to knock on all of our doors","There was nowhere to go but everywhere, so just keep on going under the stars.","You may hate gravity, but gravity doesn't care","This is what it's like when a species prepares to depart from hyperspace","The energy of the mind is the essence of life","Everything is energy"][i]
 			}}
 			return out
@@ -965,7 +968,7 @@ const achievementList = {
 					event:"wormholeResetBefore",
 					progress:function(){return (energyTypesUnlocked()<=max)?achievement.wormholeProgress():"Failed"},
 					failed:function(){return energyTypesUnlocked()>max},
-					reward:"50% "+energyTypes[max]+" and "+energyTypes[max+1]+" energy gain",
+					reward:"+50% "+energyTypes[max]+" and "+energyTypes[max+1]+" energy production speed",
 					flavor:["5 hours of energy but you can eat it in 3 seconds","25-hour energy: for those who need an extra hour in the day","You still have six joules regardless."][i]
 				}
 			}
@@ -1151,7 +1154,7 @@ const achievementList = {
 			prevReq:[402],
 			event:"gameloop",
 			progress:function(){return achievement.percent(g.darkEnergy,this.req,1)},
-			reward:"{} all energy gain (based on dark energy)",
+			reward:"All energy production is {} faster (based on dark energy)",
 			flavor:"Programming graphics in X is like finding the square root of π using Roman numerals",
 			effect:function(y=this.yellowValue){return g.darkEnergy.mul(c.ee10).layerplus(-3).pow(c.pi.sub(c.d2).mul(y).add(c.d2))},
 			effectFormat:x=>percentOrMult(x,2,true),
@@ -1741,7 +1744,6 @@ const achievementList = {
 			let out = []
 			let names = ["Entrusting the Star Signs to Altman","Master of Astrophysics","The Nameless Ones' Prison","Triad of Triads"]
 			let triads = ["Stellar","Decisive","Temporal","Ontological"]
-			let rewards = ["Stardust reset autobuyer is 1% less useless","Stars move 2% faster","Be freed from alemaninc's special development hell","All timewalls past this point are 4% shorter than before"]
 			let flavors = ["The only function of economic forecasting is to make astrology look respectable.","The sky truly is the limit; deciding which star to ride on first is the hard part.","Freedom from torture... is torture itself.","\"My name is Ozymandias, king of kings:\" and the rest is history."]
 			for (let i=0;i<4;i++) out.push([821+i,{
 				name:names[i],
@@ -1750,7 +1752,7 @@ const achievementList = {
 				check:function(){return g.studyCompletions[10]>i},
 				event:"wormholeResetAfter",
 				progress:function(){return ((g.activeStudy===10)&&(studyPower(10)===i))?achievement.wormholeProgress():("Enter Study of Studies ("+triads[i]+") first")},
-				reward:rewards[i],
+				reward: "Research " + ["1-5", "1-11", "1-6", "1-10"][i] + " no longer has a resource requirement.",
 				flavor:flavors[i]
 			}])
 			return Object.fromEntries(out)
@@ -1865,7 +1867,7 @@ const achievementList = {
 		},
 		907:{
 			name:"Philosopher of Medicine",
-			description:"Buy 16 Study research in a single Wormhole",
+			description:"Have every Study Research in the tree active simultaneously",
 			prevReq:[905],
 			check:function(){return g.ach907Progress>15},
 			event:"researchBuy",

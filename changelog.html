@@ -78,6 +78,24 @@ const logEntries = [
 	{name: "", date: "",changes:[ 
 	]},
 	*/
+	{num: "𝕍1ω.20", name: "Cooking and Cleaning", date: "2026-12-25", changes:[
+		[1, "BUGFIX", "Save wipe should now stop leaving certain upgrade data behind until reload."],
+		[1, "BUGFIX", "Achievement 110 \"Halted\"'s reward not increasing lifetime exotic matter stats."],
+		[3, "BUGFIX", "The game will no longer sometimes prohibit gaining a dark star when exactly at the requirement."],
+		[5, "BUGFIX", "HR observation buttons not lighting up when exactly on the requirement sometimes, even if an observation is buyable."],
+		[8, "BUGFIX", "Study IX will no longer crash if autocompleted at exactly the goal, and creates a clearer notification if it autocompletes itself."],
+		[1, "INTERFACE", "Added the option to use absolute time units (e.g. \"1.70 minutes\" instead of \"01:42\")."],
+		[5, "INTERFACE", "The footer is no longer hidden in the Research tab."],
+		[9, "INTERFACE", "Binding information tooltips now work like mastery/achievement/research tooltips instead of always being in the corner."],
+		[1, "QOL", "If the order of achievement rows is reversed, then the modal to pick an achievement to track will also show achievements in reverse order."],
+		[5, "QOL", "When buying multiple researches at once with \"buy all previous\" turned off, the game will now buy the cheapest combination of research rather than buying the cheapest individual research at each step."],
+		[8, "QOL", "Achievements 821-824 now have actual rewards."],
+		[4, "TEXTFIX", "References to energy gain being <i>multiplied</i> are clarified to specify they refer to the <i>speed</i> of energy production."],
+		[[5, 9], "TEXTFIX", "Erroneous references to Binding 225 have been removed" + (EMDLevel >= 9 ? " until they become relevant" : "") + "."],
+		[7, "TEXTFIX", "The flavor text of Achievement 713 \"V's Achievements\" is no longer the same as that of Achievement 613 \"Antimatter Academia\"."],
+		[8, "TEXTFIX", "\"Buy Max Non-Refundable Prismatic Upgrades\" now says \"Buy All\" instead of \"Buy Max\"."],
+		[9, "TEXTFIX", "Achievement 907 \"Philosopher of Medicine\" has a clearer description."]
+	]},
 	{num: "𝕍1ω.19.2", date: "2026-12-04",changes:[
 		[6, "TEXTFIX", "Fixed some how-to-play tooltips.", "Ʀ"]
 	]},

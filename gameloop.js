@@ -31,6 +31,7 @@ function updateHTML() {
 		}
 		ProgressBar()
 		d.innerHTML("span_footerEMDLevel",dictionary(g.EMDLevelDisplayInFooter,{0:"",1:" | EMD Level "+g.EMDLevel,2:" | EMD Level "+g.EMDLevel+" (Score "+BEformat(EMDScore())+")"}))
+		d.element("footer").style.bottom = ((g.activeTab === "wormhole" && g.activeSubtabs.wormhole === "research") ? d.element("discoveryPanel").getBoundingClientRect().height : 0) + "px";
 	}
 	for (let tab of tabList) {
 		if (tabVisibility[tab]()) {
@@ -536,7 +537,7 @@ function updateHTML() {
 			}
 			d.display("button_projectedResearchCost",unlocked("Light")?"inline-block":"none")
 			for (let i=0;i<4;i++) {
-				d.element("button_observation"+i).className = "observation"+(g[observationResources[i]].gte(observationCost(i))?"":" locked")
+				d.element("button_observation"+i).className = "observation"+(maxAffordableObservations(i).gt(g.observations[i])?"":" locked")
 				d.innerHTML("span_observeCost"+i,BEformat(observationCost(i)));
 			}
 			d.element("button_researchRespec").style["background-color"] = g.researchRespec?"rgba(128,255,204,0.75)":"rgba(179,204,255,0.75)";
@@ -781,11 +782,13 @@ function updateHTML() {
 			if (nextUpgrade!==Infinity) {rewardText.push("An existing reward will be upgraded at "+nextUpgrade+" completions")}
 			d.innerHTML("span_study13Reward",(rewardText.length===0)?"All rewards unlocked":rewardText.join("<br>"))
 			if (study13.activeT3==="bindings") {
-				if (selections.study13Binding===undefined) {
-					d.innerHTML("study13BindingInfo","Hover over a Binding to see more information")
-				} else {
+				if (selections.study13Binding!==undefined) {
 					let data = study13.bindings[selections.study13Binding]
 					d.innerHTML("study13BindingInfo",(study13.bindingPower(selections.study13Binding).eq(c.d1)?"":("<span style=\"float:right;font-size:50%\">"+study13.bindingPower(selections.study13Binding).mul(c.e2).noLeadFormat(3)+"% Powered</span><br>"))+"<h6 style=\"font-size:16px;margin:0px;\">Binding "+selections.study13Binding+"</h6><p>"+data.description()+"</p><p>["+data.lv+" binding level"+((data.lv===1)?"":"s")+"]</p>"+((g.study13ShowParentBindings&&(data.adjacent_req.length>0))?("<p>[Need Binding"+((data.adjacent_req.length===1)?"":"s")+" "+data.adjacent_req.joinWithAnd()+"]</p>"):"")+"<p>"+(g.study13Bindings[selections.study13Binding]?"<span style=\"color:#ff6666\">(Active)</span>":"<span style=\"color:#999999\">(Inactive)</span>")+"</p>")
+					alignTooltip("study13BindingInfo", "button_study13Binding" + selections.study13Binding);
+					d.element("study13BindingInfo").style.visibility = "visible"
+				} else {
+					d.element("study13BindingInfo").style.visibility = "hidden"
 				}
 				for (let i of [236,265,275]) {d.innerHTML("button_study13Binding"+i,study13.bindings[i].icon)}
 				d.display("button_study13Binding25",g.achievement[913]?"inline-block":"none")
@@ -912,7 +915,7 @@ function tick(time) {																																		 // The game loop, which 
 		else {g[energyTypes[i]+"Energy"]=c.d1;}
 	}
 	incrementExoticMatter(stat.exoticmatterPerSec.mul(time));
-	g.exoticmatter = g.exoticmatter.max(stat.exoticmatterPerSec.mul(g.achievement[112]?c.d60:g.achievement[111]?c.d30:g.achievement[110]?c.d15:0)).fix(c.d0);
+	incrementExoticMatter(stat.exoticmatterPerSec.mul(g.achievement[112]?c.d60:g.achievement[111]?c.d30:g.achievement[110]?c.d15:0).sub(g.exoticmatter).max(c.d0));
 	if (unlocked("Masteries")) {
 		o.add("baseMasteryPowerGain",stat.deltaMasteryTimer.mul(time));
 		o.add("masteryPower",stat.masteryPowerPerSec.mul(time));

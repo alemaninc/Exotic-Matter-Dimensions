@@ -323,7 +323,7 @@ const largeNumberVisualizationNumbers = [
 	{value:N(3e9+3).pow10(),name:"nanillion"},
 	{value:N(7.401196841564901e45),name:"number of 4<sup>3</sup> Rubik's cube combinations"},
 	{value:N(2**27*3**14*125*49*11),name:"number of Rubik's cube combinations"},
-	{value:N(3e12+3),name:"picillion"},
+	{value:N(3e12+3).pow10(),name:"picillion"},
 	{value:c.d2.pow(16384),name:"quadruple floating-point Infinity"},
 	{value:N(3e30).pow10(),name:"quectillion"},
 	{value:N(3e27).pow10(),name:"rontillion"},

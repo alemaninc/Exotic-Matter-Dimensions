@@ -219,7 +219,7 @@
 					<button class="featureConfig wormhole" onClick="openConfig['Prismatic']()"></button>
 					<p>You have <span class="big _prismatic" id="span_prismatic"></span> prismatic.<br>
 					You are generating <span class="big _prismatic" id="span_prismaticPerSec"></span> prismatic per second (based on total lumens).</p>
-					<button id="button_maxPrismaticUpgrades" onClick="buyMaxPrismaticUpgrades()">Buy Max Non-Refundable Upgrades</button><br>
+					<button id="button_maxPrismaticUpgrades" onClick="buyMaxPrismaticUpgrades()">Buy All Non-Refundable Upgrades</button><br>
 					<div id="div_prismaticUpgrades"></div><br><br><div id="div_refundablePrismaticUpgrades"></div><br>
 					<div style="float:right;text-align:right;margin-right:20px;" id="div_prismaticSpendOptions" style="text-align:right;"></div>
 				</div>
@@ -266,11 +266,11 @@
 						<button id="button_tier3tab_wormhole_study13_rewards" class="tabtier3 wormhole_study13" onClick="study13.openT3('rewards')" style="filter:brightness(60%)">Rewards</button>
 					</div>
 					<div class="tier3tab wormhole_study13" id="tier3tab_wormhole_study13_bindings">
-						<div id="study13BindingContainer" style="width:696px;overflow:auto;padding-right:400px;position:relative">
+						<div id="study13BindingContainer" style="width:696px;overflow:auto;position:relative">
 							<canvas style="position:absolute;top:0px;left:15px;z-index:1" id="study13BindingCanvas" style="width:666px" width="666"></canvas>
 							<div style="position:absolute;top:0px;left:15px;z-index:2"><table id="study13BindingTable"></table></div>
 						</div>
-						<div id="study13BindingInfo"></div>
+						<div id="study13BindingInfo" class="tooltip" style="visibility:none;"></div>
 					</div>
 					<div class="tier3tab wormhole_study13" id="tier3tab_wormhole_study13_rewards" style="display:none">
 						<table><tr>

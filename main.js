@@ -45,6 +45,7 @@ const basesave = {
 	fastestSpacetimeReset:c.d9e15,
 	storySnippets:[],
 	timeLeft:Date.now(),
+	absoluteTimeUnits: false,
 	dilatedTime:0,
 	dilationPower:1,
 	dilationUpgrades:[null,0,0,0,0],
@@ -648,7 +649,7 @@ const axisEffectHTML = {
 	R:"All normal axis costs are raised to the power of {e}",
 	darkR:"Normal R axis cost is raised to the power of {e}",
 	antiR:"Anti-W axis is {e}% stronger",
-	Q:"Energy gain is multiplied by {e}",
+	Q:"Energy gain is {e} times faster",
 	darkQ:"Hawking radiation gain is multiplied by {e} (based on unspent Hawking radiation)",
 	antiQ:"All anti-axis costs are raised to the power of {e}",
 	P:"Y axis effect is multiplied by {e}",
@@ -1039,7 +1040,7 @@ function masteryBaseText(x) {
 	if (x===61) return "Dark X axis are {} stronger";
 	if (x===62) return "Dark axis costs are raised to the power of {}";
 	if (x===63) return "Subtract {} from the dark star cost";
-	if (x===71) return "Multiply energy gain by {}";
+	if (x===71) return "Energy production is {} times faster";
 	if (x===72) return "Energy effects are {} stronger";
 	if ([81,82,83,84].includes(x)) return "Multiply mastery power gain by {} (based on "+["X axis","exotic matter","dark matter","stardust"][x-81]+")";
 	if (x===85) return "Add {} to the base mastery power gain exponent<br><span class=\"small\">(currently a "+stat.masteryTimer.pow(masteryEffect(85)).format(2)+"× multiplier)</span>";
@@ -1828,7 +1829,9 @@ function maxAffordableDarkStars(x) {
 		out=Decimal.logarithmicSoftcap(out,start,power);
 		out=out.sub(start).div(power.add(c.d1)).add(start);
 	}
-	return out.floor().add(c.d1);
+	out = out.floor().add(c.d1);
+	// Special case: where cost is achieved but rounding error mistakenly makes this return 1 less than the max affordable, correct this.
+	return effective_dark_axis.gte(darkStarReq(out)) ? out.add(c.d1) : out;
 }
 function gainDarkStar(cap,manual=false) {
 	if (achievement.ownedInTier(5)<7) {
@@ -3030,7 +3033,8 @@ const openConfig = (()=>{
 			{text:"Order of Mastery rows "+(g.masteryRowsReversed?"":"not ")+"reversed",onClick:"toggle('masteryRowsReversed');d.innerHTML('masteryContainerLegacy',masteryTableLegacy());d.innerHTML('masteryContainerModern',masteryTableModern())"}
 		])},
 		"Offline Time":function(){showConfigModal("Offline Time",[
-			{text:(g.glowOptions.overclock?"G":"No g")+"low during Overclock",onClick:toggle("g.glowOptions.overclock")}
+			{text:(g.glowOptions.overclock?"G":"No g")+"low during Overclock",onClick:toggle("g.glowOptions.overclock")},
+			{text: "Absolute time units " + (g.absoluteTimeUnits ? "enabled" : "disabled"),onClick:toggle("g.absoluteTimeUnits")}
 		])},
 		"Achievement":function(){updateAchievementsTab();showConfigModal("Achievement",[
 			{text:"Achievement ID "+(g.achievementIDShown?"":"not ")+" shown",onClick:"toggle('achievementIDShown');for (let i of achievement.all){d.display('span_ach'+i+'ID',g.achievementIDShown?'inline-block':'none')}"},
@@ -3444,6 +3448,7 @@ function wipeSave(password) {
 		// do nothing
 	} else if (stringSimplify(password)===stringSimplify(wipeSavePassword)) {
 		g = decimalStructuredClone(basesave);
+		for (let i=0;i<initSteps.length;i++) if (initSteps[i].onImport??false) initSteps[i].function()
 		openTab("main")
 		openSubTab("main","axis")
 		updateAchievementsTab()

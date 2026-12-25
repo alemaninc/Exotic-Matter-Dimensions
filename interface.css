@@ -1387,8 +1387,6 @@ tab {
 	border-width:3px;
 	border-radius:12px;
 	padding:8px;
-	right:20px;
-	bottom:50px;
 	width:400px;
 	background-color:var(--bindingBackground);
 	border-color:var(--bindingBorder);

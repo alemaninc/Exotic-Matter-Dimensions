@@ -259,12 +259,13 @@ studies[9] = {
 	},
 	formatChange:function(x=this.deltaXP()){return ["","±","+"][this.deltaXP().sign+1]+this.deltaXP().format()},
 	reset:function(){
-		notify("Study IX has reset! "+this.formatChange()+" experientia","var(--exp)","#000000")
+		let willEndStudy = (g.activeStudy===0)||Decimal.gte(stat.totalDarkAxis,stat.wormholeDarkAxisReq);
+		notify(willEndStudy ? `Study ${roman(g.activeStudy)} has been completed!` : `Study IX has reset! ${this.formatChange()} experientia`,"var(--exp)","#000000")
 		let xp = g.study9.xp.add(this.deltaXP())
 		let fracxp = g.study9.fracxp
 		let resets = g.study9.resets+1
 		let ontological = g.study10Options
-		if ((g.activeStudy===0)||Decimal.gt(stat.totalDarkAxis,stat.wormholeDarkAxisReq)) {wormholeReset()} else {enterStudy(g.activeStudy)} // Study X proofing
+		if (willEndStudy) {wormholeReset()} else {enterStudy(g.activeStudy)} // Study X proofing
 		g.study9.xp = xp
 		g.study9.fracxp = fracxp
 		g.study9.resets = resets
