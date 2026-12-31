@@ -1,7 +1,7 @@
 "use strict";
 var initComplete = false
 const version = {
-	current:"𝕍1ω.20",
+	current:"𝕍1ω.21",
 	nextPercentage:function(x=version.nextProgress){return (typeof x === "number")?x:(x.map(i=>version.nextPercentage(i)).sum()/x.length)},
 	percentage:function(){return "["+(this.nextPercentage()*100).toFixed(0)+"%]"},
 	nextProgress:[
@@ -32,7 +32,10 @@ function notify(text,backgroundColor="#"+Math.floor(Math.random()*16777216).toSt
 	if (textColor===undefined) {textColor = blackOrWhiteContrast(getComputedStyle(d.element("button_notification"+id))["background-color"])}
 	d.element("button_notification"+id).style.color = textColor
 }
-function error(text) {
+function error(text, allowAchievement = true) {
+	if (allowAchievement) { // Disallow "I told you so." news ticker.
+		localStorage.setItem("ExoticMatterDimensions_CrashLanding", "true");
+	}
 	halt()
 	popup({text:"Error: "+text+".<br>Please tell alemaninc about this and give him a console output.<br><table style=\"table-layout:fixed;width:calc(100% - 32px)\"><colgroup><col style=\"width:50%\"></col><col style=\"width:50%\"></col></colgroup><tr><td>Savefile before error:</td><td>Savefile at start of session:</td></tr><tr><td><textarea id=\"span_fancyPopupInput\" style=\"width:100%\">"+btoa(localStorage.getItem("save"))+"</textarea></td><td><textarea id=\"span_fancyPopupInput\" style=\"width:100%\">"+savePreLoad+"</textarea><td></tr></table><br><a href=\""+discordInvite+"\" target=\"_blank\">Discord</a>",buttons:[]})
 	console.error()

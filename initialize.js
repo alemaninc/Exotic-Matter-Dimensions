@@ -84,6 +84,10 @@ const initSteps = [
 	{function:function(){
 		nextNewsItem()
 		openTopLevelDiv("game");
+		if (localStorage.getItem("ExoticMatterDimensions_CrashLanding") === "true") {
+			localStorage.removeItem("ExoticMatterDimensions_CrashLanding");
+			Achievement.secretAdd(60);
+		}
 		window.onerror = (e,s,l,c,o)=>{error(e+" at "+s.substring(debugActive?149:53)+" "+l+":"+c+"<br>"+o)}
 		initComplete = true;
 	}},

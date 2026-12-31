@@ -549,7 +549,7 @@ const newsList = [
 	{get text(){return "<span onClick=\"newsSupport.addZP()\">You have <span id=\"news_zipPoints\">"+newsSupport.formatZP()+"</span>. Click this news message to get some!</span>"}},
 	{get text(){return "<span onClick=\"nextNewsItem();newsSupport.cashInZP()\">You have accumulated enough Zip Points to cash them in for a prize! Click this news message to claim your prize.</span>"},get weight(){return g.zipPoints>=1e3?1:0}},
 	{get text(){return "Hello, this is "+countTo(7).map(x=>String.fromCharCode(ranint(97,122))).join("")+" with this century's weather forecast for your galaxy. We'll be hitting temperatures in the region of "+BEformat(N(ranint(1e6,1e10,true)))+", and by the end of the "+(ranint(6,9)*10)+"s, it'll be cloudy with a chance of exotic matter."}},
-	{text:"<span onClick=\"error('I told you so')\">Click here to break the game</span>"},
+	{text:"<span onClick=\"error('I told you so', false)\">Click here to break the game</span>"},
 	{get text(){return "There is a "+(100/newsList.length).toFixed(2)+"% chance that the next message is \""+newsSupport.randomVisible().text+"\""}},
 	{text:"nextNewsItem();"},
 	{text:"Hi, my name is Max Axis, and I would like it if people stopped trying to buy me."},

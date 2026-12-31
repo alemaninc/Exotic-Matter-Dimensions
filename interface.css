@@ -31,6 +31,12 @@
 body {
 	background-color: rgba(0,0,0,0);
 }
+span { /* Prevent dynamic text from blocking clicks, except where it actually listens to clicks for some reason */
+	pointer-events: none;
+	[onClick] {
+		pointer-events: auto;
+	}
+}
 .big {
 	font-size:120%;
 }
@@ -853,6 +859,7 @@ tab {
 	position:absolute;
 	border-radius:50%;
 	background-color:rgba(204,0,0,0.9);
+	pointer-events: none;
 }
 .studyDot.binding {background-color:var(--binding)}
 .researchLoadout {

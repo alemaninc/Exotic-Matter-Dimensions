@@ -228,7 +228,7 @@ studies[8] = {
 studies[9] = {
 	name:"Scientia est Experientia",
 	unlockReq:function(){return [N(9.99e149),N(9.99e229),N("9.99e469"),N("9.99e1399")][studyPower(9)]},
-	description:function(){return ["Exotic matter gain, dark matter gain and all global divisors to normal and dark axis costs are reduced to 10<sup>log(base gain)<sup>"+this.experientiaEffect(c.d0).noLeadFormat(3)+"</sup></sup>.","If not finished within 9 seconds, the Study will reset itself, and you will gain or lose experientia based on your number of dark stars, mitigating or enhancing the previous Binding."]},
+	description:function(){return ["Exotic matter gain, dark matter gain and all global divisors to normal and dark axis costs are reduced to 10<sup>log(base gain)<sup>"+this.experientiaEffect(c.d0).noLeadFormat(3)+"</sup></sup>.","If not finished within 9 seconds, the Study will reset itself, and you will gain or lose experientia based on your number of dark stars, mitigating or enhancing the previous Binding.<br><br>(Experientia gain formula: " + formulaFormat(this.deltaXPFormula()) + ", multiplied by 10 if negative.)"]},
 	disclaimers:[
 		studies[0].exactFrames
 	],
@@ -256,6 +256,9 @@ studies[9] = {
 		let out = x.sub(g.study9.xp.div(c.d10).add([111,116,131,156][comp]+g.study9.resets))
 		if (out.sign===-1) out = out.mul(c.d10)
 		return out.floor()
+	},
+	deltaXPFormula: function() {
+		return "★ - " + ["111", "116", "131", "156"][studyPower(9)] + " - R - XP ÷ 10"
 	},
 	formatChange:function(x=this.deltaXP()){return ["","±","+"][this.deltaXP().sign+1]+this.deltaXP().format()},
 	reset:function(){
@@ -311,7 +314,7 @@ studies[10] = {
 		"Multiply the U axis effect by "+studyRewardHTML(10,1,x=>x.formatFrom1(3))+" per achievement, based on luck shards (translated to "+studies[10].reward(1).pow(totalAchievements).noLeadFormat(3)+"× U axis effect)",
 		"Anti-T axis is "+studyRewardHTML(10,2,x=>x.sub(c.d1).mul(c.e2).noLeadFormat(3))+"% stronger (based on stars and galaxies)",
 		"Tickspeed-to-energy conversion exponent is increased by "+studyRewardHTML(10,3,3)+", based on antimatter (translated to "+stat.tickspeed.pow(studies[10].reward(3)).noLeadFormat(2)+"× faster energy gain)",
-		"The second reward of every other Study is "+studyRewardHTML(10,4,x=>x.sub(c.d1).mul(c.e2).noLeadFormat(3))+"% more effective"
+		"The second reward of every Study except this one is "+studyRewardHTML(10,4,x=>x.sub(c.d1).mul(c.e2).noLeadFormat(3))+"% more effective"
 	]},
 	rewardFormulas:{
 		1:function(comp=g.studyCompletions[10]){return "log(S + 1) × "+["0","0.000125","0.0002"][studies[10].rewardStep(1,comp)]+" + 1"},

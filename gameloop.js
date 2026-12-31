@@ -241,6 +241,7 @@ function updateHTML() {
 			}
 			let value
 			let data = miscStats[activeBreakdownTab]
+			let allRowsHidden = true;
 			for (let i=0;i<maximumSSBModifierLength;i++) {
 				if (i>=activeBreakdownTabModifierLength) {
 					d.tr("SSBtable_row"+i,false)
@@ -254,12 +255,21 @@ function updateHTML() {
 					if (next.show !== undefined) display = next.show(oldvalue)
 					d.tr("SSBtable_row"+i,display)
 					if (display) {
+						allRowsHidden = false;
 						d.element("SSBtable_row"+i).style.color=next.color??""
 						d.innerHTML("SSBtable_label"+i,next.label)
 						d.innerHTML("SSBtable_text"+i,next.text(oldvalue))
 						d.innerHTML("SSBtable_total"+i,data.from1?value.formatFrom1(data.precision):value.noLeadFormat(data.precision))
 					}
 				}
+			}
+			if (allRowsHidden) {
+				d.display("p_SSBBaseText", "inline-block");
+				d.display("SSBtable", "none");
+				d.innerHTML("span_SSBBaseText", data.from1?stat[activeBreakdownTab].formatFrom1(data.precision):stat[activeBreakdownTab].noLeadFormat(data.precision));
+			} else {
+				d.display("p_SSBBaseText", "none");
+				d.display("SSBtable", "inline-block");
 			}
 		} else if (g.activeSubtabs.statistics==="previousPrestiges") {
 			d.display("button_previousPrestige_wormholeTab",unlocked("Hawking Radiation")?"inline-block":"none")

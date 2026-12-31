@@ -2604,6 +2604,13 @@ const secretAchievementList = {
 		noQuotes:true,
 		rarity:1
 	},
+	60: {
+		name: "Crash Landing",
+		description: "Encounter a game crash.",
+		check: function() {return true;},
+		flavor: "I'm sorry, Dave. I'm afraid I can't do that.",
+		rarity: 2 // lol
+	},
 	// skip 50 numbers for meta-achievements
 	...(()=>{
 		let names = ["The Giver","Secret Keeper","General Secretary of the Workers' Party","[REDACTED]","Celestial of the Forgotten","Secrets of the Darkest Art","alemaninc"]
