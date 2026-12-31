@@ -58,6 +58,7 @@ div, td {
 		<div id="div_fancyPopupScreen" class="popupScreen">
 			<div id="div_fancyPopup" class="popup">
 				<span id="span_fancyPopupText"></span>
+				<textarea id="span_fancyPopupInput"></textarea>
 				<br>
 				<span id="span_fancyPopupButtons"></span>
 			</div>
@@ -687,7 +688,10 @@ const contributions = {
 function popup(data) {
 	d.display("div_fancyPopupScreen","inline-block")
 	d.innerHTML("span_fancyPopupText",data.text)
-	if (data.input !== undefined) d.element("span_fancyPopupText").innerHTML += "<br><textarea id=\"span_fancyPopupInput\" style=\"width:90%;height:40%\">"+data.input+"</textarea>"
+	if (data.input === undefined) {
+		d.element("span_fancyPopupInput").style.display = "none";
+	} else {
+	}
 	d.innerHTML("span_fancyPopupButtons","")
 	for (let i of (data.buttons??[["Close",""]])) d.element("span_fancyPopupButtons").innerHTML += "<button onClick=\"d.display('div_fancyPopupScreen','none');"+i[1]+"\" class=\"genericbutton size3\">"+i[0]+"</button>"
 }

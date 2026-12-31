@@ -1,7 +1,7 @@
 "use strict";
 var initComplete = false
 const version = {
-	current:"𝕍1ω.21",
+	current:"𝕍1ω.22",
 	nextPercentage:function(x=version.nextProgress){return (typeof x === "number")?x:(x.map(i=>version.nextPercentage(i)).sum()/x.length)},
 	percentage:function(){return "["+(this.nextPercentage()*100).toFixed(0)+"%]"},
 	nextProgress:[
@@ -81,8 +81,13 @@ buttons			an array of buttons
 */
 function popup(data) {
 	d.display("div_fancyPopupScreen","inline-block")
-	d.innerHTML("span_fancyPopupText",data.text)
-	if (data.input !== undefined) d.element("span_fancyPopupText").innerHTML += "<br><textarea id=\"span_fancyPopupInput\" style=\"width:90%;height:40%\">"+data.input+"</textarea>"
+	d.innerHTML("span_fancyPopupText",data.text);
+	if (data.input === undefined) {
+		d.display("span_fancyPopupInput", "none");
+	} else {
+		d.display("span_fancyPopupInput", "inline-block");
+		d.innerHTML("span_fancyPopupInput", data.input);
+	}
 	d.innerHTML("span_fancyPopupButtons","")
 	for (let i of (data.buttons??[["Close",""]])) d.element("span_fancyPopupButtons").innerHTML += "<button onClick=\"hidePopup();"+i[1]+"\" class=\"genericbutton size"+(data.buttonSize??3)+"\">"+i[0]+"</button>"
 }
